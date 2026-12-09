@@ -1,32 +1,37 @@
 # Theming
 
-The starter kit uses OpenVue's styled mode with custom design-token presets. Presets live in `resources/js/theme`.
+The starter kit uses OpenVue's styled mode with design-token presets. Presets live in `resources/js/theme`.
 
-## Provided presets
+## Presets
 
-| Preset | File | Style |
-| --- | --- | --- |
-| Bootstrap | `bootstrap-preset.ts` | Bootstrap-like appearance |
-| Breeze | `breeze-preset.ts` | Laravel Breeze-inspired appearance |
-| Enterprise | `enterprise-preset.ts` | Clean corporate design |
-| Noir | `noir-preset.ts` | Minimal monochrome design, used by default |
-| Warm | `warm-preset.ts` | Boxy design with warmer colors |
+The project includes Bootstrap, Breeze, Enterprise, Noir, and Warm presets. Noir is used by default.
 
-## Theme selection
+`resources/js/components/ThemePresetSelector.vue` renders a select for switching presets. Mount it on a page if users should change presets; it is not mounted in the default pages. The selection is stored in `localStorage` by `useThemePreset()`.
 
-The appearance settings page at `/settings/appearance` lists the presets. The selected preset is stored in `localStorage` under the `theme-preset` key by `useThemePreset()`.
+The appearance page at `/settings/appearance` switches the color mode, not the preset.
 
-The initial preset is imported in `resources/js/app.ts`:
+## Change the default preset
+
+The default preset is imported in `resources/js/app.ts`:
 
 ```ts
 import themePreset from '@/theme/noir-preset'
 ```
 
-To change the default, update that import and the default value in `resources/js/composables/useThemePreset.ts`.
+Update that import and the default value in `resources/js/composables/useThemePreset.ts` to use a different preset.
+
+## Add a preset
+
+1. Add a preset file under `resources/js/theme`.
+2. Export an OpenVue preset object based on an existing preset.
+3. Register it in `resources/js/composables/useThemePreset.ts` so it appears in `ThemePresetSelector`.
+4. Optionally make it the default import in `resources/js/app.ts`.
+
+See the [OpenVue theming documentation](https://openvue.dev/) for the available design tokens.
 
 ## OpenVue setup
 
-The OpenVue plugin is registered in `app.ts` with the selected preset and global pass-through options:
+`resources/js/app.ts` registers OpenVue with the selected preset and global pass-through options:
 
 ```ts
 .use(OpenVue, {
@@ -44,34 +49,35 @@ The OpenVue plugin is registered in `app.ts` with the selected preset and global
 })
 ```
 
-The CSS layer is still named `primevue` because OpenVue preserves the PrimeVue layer name for Tailwind ordering. Keep the layer name unless you also update the Tailwind and stylesheet configuration.
+The CSS layer is named `primevue` because OpenVue uses that layer for Tailwind ordering. If you rename it, update the Tailwind and stylesheet configuration as well.
 
 ## Color mode
 
 Light, dark, and system modes are handled by `useSiteColorMode()`:
 
 - The mode is stored in the `colorScheme` cookie.
-- `app.ts` provides the color mode to the Vue application.
-- `ssr.ts` reads the cookie value from the initial Inertia page so the server render matches the client.
+- `app.ts` provides the mode to the Vue application.
+- `ssr.ts` reads the cookie during server rendering so the first render matches the client.
 - The cookie is excluded from Laravel cookie encryption in `bootstrap/app.php`.
 
-## Custom presets
+![Appearance settings with the color mode selector](/screenshots/appearance.png)
 
-To create a preset:
+## Tailwind and pass-through styles
 
-1. Add a file to `resources/js/theme`.
-2. Export an OpenVue preset object based on an existing preset.
-3. Register it in `resources/js/composables/useThemePreset.ts` so it appears in the appearance settings.
-4. Optionally make it the default import in `resources/js/app.ts`.
+Tailwind is used for layout around OpenVue components. `tailwindcss-primeui` provides theme-aware surface, text, border, and radius utilities.
 
-For the available design tokens and preset structure, see the [OpenVue theming documentation](https://openvue.dev/).
+Global pass-through options live in `resources/js/theme/global-pt.ts`. Pass `ptViewMerge` as the merge function so classes from the global options and the component are combined with `tailwind-merge`:
 
-## Tailwind CSS
+```vue
+<script setup lang="ts">
+import { ptViewMerge } from '@/utils'
+</script>
 
-Tailwind is used for layout around OpenVue components, not for restyling component internals. The project uses `tailwindcss-primeui` utilities for theme-aware surfaces, text, borders, and radii. The package name is a compatibility name retained by OpenVue.
+<template>
+    <Button :pt-options="{ mergeProps: ptViewMerge }" :pt="{ root: 'rounded-none' }" />
+</template>
+```
 
-Global pass-through options are defined in `resources/js/theme/global-pt.ts`. The `ptViewMerge()` helper in `resources/js/utils/index.ts` merges global and local classes with `tailwind-merge`.
+## SSR
 
-## Server-side rendering
-
-OpenVue does not render component styles during SSR. `resources/js/ssr.ts` registers the plugin with `theme: 'none'`; the client applies the real theme during hydration.
+OpenVue applies component styles on the client, so server-rendered pages hydrate with the real theme. See [Server-side rendering](/features/ssr).

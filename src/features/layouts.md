@@ -1,24 +1,16 @@
-# Layouts and navigation
+# Layouts & navigation
 
-The application has two primary authenticated layouts: a header layout and a sidebar layout.
+The application has two authenticated layouts: a header layout and a sidebar layout. Guest and settings pages have their own layouts.
 
-## Layout files
+## Switch the default layout
 
-| File | Purpose |
-| --- | --- |
-| `resources/js/layouts/AppLayout.vue` | Default wrapper used by pages |
-| `resources/js/layouts/app/HeaderLayout.vue` | Header navigation layout, used by default |
-| `resources/js/layouts/app/SidebarLayout.vue` | Sidebar navigation layout |
-| `resources/js/layouts/GuestAuthLayout.vue` | Authentication pages |
-| `resources/js/layouts/UserSettingsLayout.vue` | User settings pages |
-
-## Switching the default layout
-
-`AppLayout.vue` imports the header layout:
+`resources/js/layouts/AppLayout.vue` wraps pages with the header layout:
 
 ```vue
 import AppLayout from '@/layouts/app/HeaderLayout.vue'
 ```
+
+![Header layout](/screenshots/dashboard.png)
 
 To use the sidebar layout throughout the application, change the import:
 
@@ -26,11 +18,13 @@ To use the sidebar layout throughout the application, change the import:
 import AppLayout from '@/layouts/app/SidebarLayout.vue'
 ```
 
-You can also bypass the wrapper on a single page and import the desired layout directly.
+![Sidebar layout](/screenshots/sidebar-layout.png)
+
+A single page can bypass the wrapper and import the required layout directly.
 
 ## Menu items
 
-Navigation items are built in `resources/js/composables/useAppLayout.ts`. The starter kit extends OpenVue's `MenuItem` type with three fields:
+Navigation items are defined in `resources/js/composables/useAppLayout.ts`. The starter kit extends OpenVue's `MenuItem` type:
 
 ```ts
 export interface MenuItem extends OpenVueMenuItem {
@@ -41,48 +35,44 @@ export interface MenuItem extends OpenVueMenuItem {
 }
 ```
 
-Use `route` for internal Inertia navigation and `url` for external links. Build internal URLs with the generated `route()` helper from `@/utils/route`; do not hard-code them when a named route exists.
+Use `route` for Inertia navigation and `url` for external links. Build internal URLs with the generated `route()` helper:
 
 ```ts
 import { route } from '@/utils/route'
 
 {
+    key: 'dashboard',
     label: 'Dashboard',
     lucideIcon: LayoutGrid,
     route: route('dashboard'),
+    active: currentRoute.value === 'dashboard',
 }
 ```
 
-## Inertia-aware menu wrappers
+## Inertia-aware navigation
 
-The components in `resources/js/components/router-link-menus` wrap OpenVue navigation components and preserve Inertia SPA navigation:
-
-- `Menu.vue`
-- `Menubar.vue`
-- `Breadcrumb.vue`
-- `ContextMenu.vue`
-- `PanelMenu.vue`
-- `TabMenu.vue`
-- `TieredMenu.vue`
-
-When an item has a `route`, the wrapper renders an Inertia `Link` instead of a plain anchor. Use these wrappers instead of importing the corresponding OpenVue components directly.
+`resources/js/components/router-link-menus` wraps OpenVue menu, menubar, breadcrumb, tab, tiered menu, context menu, and panel menu components. When an item has a `route`, the wrapper renders an Inertia `Link` instead of a plain anchor. Use these wrappers instead of the corresponding OpenVue components when a menu needs SPA navigation.
 
 ## Icons
 
-Icons come from `@lucide/vue`. PrimeIcons is not installed. Use the `lucideIcon` field for menu models and render Lucide components directly in other UI. Do not use `pi pi-*` class strings.
+Icons come from `@lucide/vue`. Use the `lucideIcon` field in menu models and import Lucide components directly in other UI. OpenVue icon classes such as `pi pi-*` are not used.
 
 ## Breadcrumbs
 
-`AppLayout.vue` accepts a `breadcrumbs` prop typed as `MenuItem[]` and forwards it to the active layout. Header and sidebar layouts render the breadcrumb when the array is not empty.
+`AppLayout.vue` accepts a `breadcrumbs` prop typed as `MenuItem[]` and forwards it to the active layout. The header and sidebar layouts render breadcrumbs when the array is not empty.
 
-## Header layout specifics
+```vue
+const breadcrumbs = [{ label: 'Reports' }]
+```
 
-The header layout includes:
+## Sidebar state
 
-- A desktop menubar and a mobile drawer.
-- A user dropdown menu with settings and logout actions.
-- Flash messages above the page content.
-- An OpenVue `ScrollTop` button.
-- `useSsrStorage` for sidebar state where applicable.
+The sidebar layout persists its open state with the SSR-safe `useSsrStorage` helper:
 
-The sidebar layout persists its open state across requests with the same SSR-safe storage helper.
+```ts
+import { useSsrStorage } from '@/composables/useSsrStorage'
+
+const sidebarOpen = useSsrStorage('desktop-sidebar-open', true)
+```
+
+The value is read from storage after mount, so the server render and the first client render stay consistent.

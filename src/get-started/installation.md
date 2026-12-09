@@ -5,16 +5,16 @@
 - [DDEV](https://ddev.com/) with Docker or Podman
 - Git
 
-You do not need PHP, Composer, Node.js, or PostgreSQL installed on the host. DDEV provides PHP 8.6, Composer, Node.js 24, and PostgreSQL 18 inside the project containers.
+DDEV provides PHP, Composer, Node.js, and PostgreSQL inside the project containers. You do not need these tools on the host.
 
-## Clone the project
+## Create the project
 
 ```bash
-git clone git@github.com:webtoucher/laravel-openvue-starter-kit.git your-project-name
+git clone https://github.com/webtoucher/laravel-openvue-starter-kit.git your-project-name
 cd your-project-name
 ```
 
-You can also create a new repository from the GitHub template or download a ZIP archive.
+You can also create a repository from the GitHub template or download a ZIP archive.
 
 ## Set up the application
 
@@ -28,7 +28,7 @@ ddev npm install
 ddev npm run dev
 ```
 
-The last command starts the Vite development server and must stay running while you work on the frontend.
+Run `ddev npm run dev` in a separate terminal while you work on the frontend.
 
 ## URLs
 
@@ -38,11 +38,18 @@ The last command starts the Vite development server and must stay running while 
 | Mailpit | <https://laravel-openvue-starter-kit.ddev.site:8026> |
 | Vite | <https://laravel-openvue-starter-kit.ddev.site:5173> |
 
-If you rename the project or change the DDEV hostname, update `APP_URL`, `VITE_HOST_DOMAIN`, and `VITE_APP_PORT` in `.env` to match.
+## Verify the setup
+
+1. Open <https://laravel-openvue-starter-kit.ddev.site>.
+2. Register a user.
+3. Open Mailpit at <https://laravel-openvue-starter-kit.ddev.site:8026> and find the verification email.
+4. Follow the link in the email; the application redirects to `/dashboard`.
+
+![Dashboard after signing in](/screenshots/dashboard.png)
 
 ## Environment
 
-The example environment file is already configured for DDEV:
+`.env.example` is configured for DDEV. The important values are:
 
 ```dotenv
 APP_URL=https://laravel-openvue-starter-kit.ddev.site
@@ -58,23 +65,10 @@ VITE_APP_PORT=5173
 VITE_HOST_DOMAIN=laravel-openvue-starter-kit.ddev.site
 ```
 
-Keep `.env` out of version control. It contains the application key and any local credentials.
-
-## Database
-
-DDEV creates the main database from `.env`. The `post-start` hook in `.ddev/config.yaml` also creates a separate `testing` database, which is used by `phpunit.xml`.
-
-```bash
-ddev psql
-ddev describe
-```
-
-## Mail
-
-Mailpit captures outgoing mail. Open <https://laravel-openvue-starter-kit.ddev.site:8026> after triggering a password reset or email verification message.
+`.env` contains the application key and local credentials and is not committed.
 
 ## Next steps
 
-- Read [Development with DDEV](/development/ddev) for the day-to-day workflow.
-- Review [Authentication](/features/authentication) and [Two-factor authentication](/features/two-factor).
-- See [TypeScript & data](/features/typescript) before changing shared Inertia props.
+- [Development with DDEV](/development/ddev)
+- [Project structure](/get-started/project-structure)
+- [Add a page](/guide/add-a-page)

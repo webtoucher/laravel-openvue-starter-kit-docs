@@ -1,32 +1,37 @@
 # Темы оформления
 
-Стартовый набор использует styled-режим OpenVue с пользовательскими пресетами дизайн-токенов. Пресеты находятся в `resources/js/theme`.
+Стартовый набор использует styled-режим OpenVue с пресетами дизайн-токенов. Пресеты находятся в `resources/js/theme`.
 
-## Доступные пресеты
+## Пресеты
 
-| Пресет | Файл | Стиль |
-| --- | --- | --- |
-| Bootstrap | `bootstrap-preset.ts` | Оформление в стиле Bootstrap |
-| Breeze | `breeze-preset.ts` | Оформление в духе Laravel Breeze |
-| Enterprise | `enterprise-preset.ts` | Чистый корпоративный дизайн |
-| Noir | `noir-preset.ts` | Минималистичный монохромный дизайн, используется по умолчанию |
-| Warm | `warm-preset.ts` | Блочный дизайн с более тёплыми цветами |
+В проект входят пресеты Bootstrap, Breeze, Enterprise, Noir и Warm. По умолчанию используется Noir.
 
-## Выбор темы
+`resources/js/components/ThemePresetSelector.vue` рендерит select для переключения пресетов. Добавьте его на страницу, если пользователи должны менять пресеты; по умолчанию он нигде не подключён. Выбор сохраняется в `localStorage` через `useThemePreset()`.
 
-Страница настроек внешнего вида `/settings/appearance` показывает список пресетов. Выбранный пресет сохраняется в `localStorage` под ключом `theme-preset` с помощью `useThemePreset()`.
+Страница внешнего вида `/settings/appearance` переключает цветовой режим, а не пресет.
 
-Начальный пресет импортируется в `resources/js/app.ts`:
+## Смена пресета по умолчанию
+
+Пресет по умолчанию импортируется в `resources/js/app.ts`:
 
 ```ts
 import themePreset from '@/theme/noir-preset'
 ```
 
-Чтобы изменить пресет по умолчанию, обновите этот импорт и значение по умолчанию в `resources/js/composables/useThemePreset.ts`.
+Чтобы использовать другой пресет, обновите этот импорт и значение по умолчанию в `resources/js/composables/useThemePreset.ts`.
 
-## Подключение OpenVue
+## Добавление пресета
 
-Плагин OpenVue регистрируется в `app.ts` с выбранным пресетом и глобальными pass-through опциями:
+1. Добавьте файл пресета в `resources/js/theme`.
+2. Экспортируйте объект пресета OpenVue на основе существующего пресета.
+3. Зарегистрируйте его в `resources/js/composables/useThemePreset.ts`, чтобы он появился в `ThemePresetSelector`.
+4. При необходимости сделайте его импортом по умолчанию в `resources/js/app.ts`.
+
+Доступные дизайн-токены описаны в [документации OpenVue по темам](https://openvue.dev/).
+
+## Настройка OpenVue
+
+`resources/js/app.ts` регистрирует OpenVue с выбранным пресетом и глобальными pass-through-опциями:
 
 ```ts
 .use(OpenVue, {
@@ -44,34 +49,35 @@ import themePreset from '@/theme/noir-preset'
 })
 ```
 
-CSS-слой по-прежнему называется `primevue`, потому что OpenVue сохраняет имя слоя PrimeVue для порядка Tailwind. Не переименовывайте слой без обновления конфигурации Tailwind и стилей.
+CSS-слой называется `primevue`, потому что OpenVue использует этот слой для порядка Tailwind. Если вы его переименуете, обновите также конфигурацию Tailwind и стилей.
 
 ## Цветовой режим
 
 Светлый, тёмный и системный режимы обрабатывает `useSiteColorMode()`:
 
 - Режим хранится в cookie `colorScheme`.
-- `app.ts` передаёт цветовой режим в приложение Vue.
-- `ssr.ts` читает значение cookie из начальной страницы Inertia, чтобы серверный рендер совпадал с клиентом.
-- Cookie исключена из шифрования cookie Laravel в `bootstrap/app.php`.
+- `app.ts` передаёт режим в приложение Vue.
+- `ssr.ts` читает cookie при серверном рендеринге, чтобы первый рендер совпадал с клиентом.
+- Cookie исключён из шифрования cookie Laravel в `bootstrap/app.php`.
 
-## Собственные пресеты
+![Настройки внешнего вида с выбором цветового режима](/screenshots/appearance.png)
 
-Чтобы создать пресет:
+## Tailwind и pass-through-стили
 
-1. Добавьте файл в `resources/js/theme`.
-2. Экспортируйте объект пресета OpenVue на основе существующего пресета.
-3. Зарегистрируйте его в `resources/js/composables/useThemePreset.ts`, чтобы он появился в настройках внешнего вида.
-4. При необходимости сделайте его импортом по умолчанию в `resources/js/app.ts`.
+Tailwind используется для разметки вокруг компонентов OpenVue. `tailwindcss-primeui` предоставляет утилиты поверхности, текста, границ и скруглений с учётом темы.
 
-Доступные дизайн-токены и структура пресета описаны в [документации OpenVue по темам](https://openvue.dev/).
+Глобальные pass-through-опции находятся в `resources/js/theme/global-pt.ts`. Передайте `ptViewMerge` как функцию слияния, чтобы классы из глобальных опций и компонента объединялись через `tailwind-merge`:
 
-## Tailwind CSS
+```vue
+<script setup lang="ts">
+import { ptViewMerge } from '@/utils'
+</script>
 
-Tailwind используется для разметки вокруг компонентов OpenVue, а не для переоформления внутренностей компонентов. Проект использует утилиты `tailwindcss-primeui` для тематических поверхностей, текста, границ и радиусов. Имя пакета — совместимое имя, сохранённое OpenVue.
+<template>
+    <Button :pt-options="{ mergeProps: ptViewMerge }" :pt="{ root: 'rounded-none' }" />
+</template>
+```
 
-Глобальные pass-through опции определены в `resources/js/theme/global-pt.ts`. Хелпер `ptViewMerge()` в `resources/js/utils/index.ts` объединяет глобальные и локальные классы через `tailwind-merge`.
+## SSR
 
-## Серверный рендеринг
-
-OpenVue не рендерит стили компонентов во время SSR. `resources/js/ssr.ts` регистрирует плагин с `theme: 'none'`; настоящая тема применяется на клиенте во время гидратации.
+OpenVue применяет стили компонентов на клиенте, поэтому серверно отрендеренные страницы гидрируются с настоящей темой. См. раздел [Серверный рендеринг](/ru/features/ssr).

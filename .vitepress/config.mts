@@ -1,172 +1,144 @@
 import { defineConfig } from 'vitepress'
 
 const base = '/laravel-openvue-starter-kit-docs/'
+const outlineLevel: [number, number] = [2, 3]
+const outline = { level: outlineLevel }
 
-type Locale = 'en' | 'ru' | 'zh'
+const enNav = [
+    { text: 'Guide', link: '/guide/add-a-page' },
+    { text: 'Features', link: '/features/authentication' },
+    { text: 'Laravel Docs', link: 'https://laravel.com/docs/13.x' },
+    { text: 'OpenVue Docs', link: 'https://openvue.dev/' },
+]
 
-const paths = {
-    introduction: 'get-started/introduction',
-    installation: 'get-started/installation',
-    ddev: 'development/ddev',
-    ai: 'development/ai',
-    authentication: 'features/authentication',
-    twoFactor: 'features/two-factor',
-    theming: 'features/theming',
-    layouts: 'features/layouts',
-    messaging: 'features/messaging',
-    typescript: 'features/typescript',
-    ssr: 'features/ssr',
-    usePaginatedData: 'features/composables/usePaginatedData',
-    usePaginatedDataTable: 'features/composables/usePaginatedDataTable',
-} as const
+const ruNav = [
+    { text: 'Руководство', link: '/ru/guide/add-a-page' },
+    { text: 'Возможности', link: '/ru/features/authentication' },
+    { text: 'Документация Laravel', link: 'https://laravel.com/docs/13.x' },
+    { text: 'Документация OpenVue', link: 'https://openvue.dev/' },
+]
 
-type PageKey = keyof typeof paths
-
-const titles = {
-    introduction: { en: 'Introduction', ru: 'Введение', zh: '简介' },
-    installation: { en: 'Installation', ru: 'Установка', zh: '安装' },
-    ddev: { en: 'Development with DDEV', ru: 'Разработка в DDEV', zh: '使用 DDEV 开发' },
-    ai: { en: 'AI tooling', ru: 'AI-инструменты', zh: 'AI 工具' },
-    authentication: { en: 'Authentication', ru: 'Аутентификация', zh: '身份验证' },
-    twoFactor: { en: 'Two-factor authentication', ru: 'Двухфакторная аутентификация', zh: '双因素认证' },
-    theming: { en: 'Theming', ru: 'Темы оформления', zh: '主题' },
-    layouts: { en: 'Layouts & navigation', ru: 'Макеты и навигация', zh: '布局与导航' },
-    messaging: { en: 'Messaging & errors', ru: 'Сообщения и ошибки', zh: '消息与错误' },
-    typescript: { en: 'TypeScript & data', ru: 'TypeScript и данные', zh: 'TypeScript 与数据' },
-    ssr: { en: 'Server-side rendering', ru: 'Серверный рендеринг', zh: '服务端渲染' },
-    usePaginatedData: { en: 'usePaginatedData', ru: 'usePaginatedData', zh: 'usePaginatedData' },
-    usePaginatedDataTable: { en: 'usePaginatedDataTable', ru: 'usePaginatedDataTable', zh: 'usePaginatedDataTable' },
-} as const
-
-const sections = {
-    en: {
-        getStarted: 'Get Started',
-        development: 'Development',
-        features: 'Features',
-        composables: 'Composables',
-        guide: 'Guide',
-        laravel: 'Laravel Docs',
-        openvue: 'OpenVue Docs',
-        prev: 'Previous page',
-        next: 'Next page',
-        outline: 'On this page',
-        lastUpdated: 'Last updated',
-        footerMessage: 'Released under the MIT License.',
+const enSidebar = [
+    {
+        text: 'Get Started',
+        items: [
+            { text: 'Introduction', link: '/get-started/introduction' },
+            { text: 'Installation', link: '/get-started/installation' },
+            { text: 'Project structure', link: '/get-started/project-structure' },
+        ],
     },
-    ru: {
-        getStarted: 'Начало работы',
-        development: 'Разработка',
-        features: 'Возможности',
-        composables: 'Композаблы',
-        guide: 'Руководство',
-        laravel: 'Документация Laravel',
-        openvue: 'Документация OpenVue',
-        prev: 'Предыдущая страница',
-        next: 'Следующая страница',
-        outline: 'На этой странице',
-        lastUpdated: 'Обновлено',
-        footerMessage: 'Распространяется по лицензии MIT.',
+    {
+        text: 'Guide',
+        items: [
+            { text: 'Add a page', link: '/guide/add-a-page' },
+        ],
     },
-    zh: {
-        getStarted: '开始使用',
-        development: '开发',
-        features: '功能',
-        composables: '组合式函数',
-        guide: '指南',
-        laravel: 'Laravel 文档',
-        openvue: 'OpenVue 文档',
-        prev: '上一页',
-        next: '下一页',
-        outline: '本页内容',
-        lastUpdated: '最后更新',
-        footerMessage: '基于 MIT 许可证发布。',
+    {
+        text: 'Development',
+        items: [
+            { text: 'DDEV', link: '/development/ddev' },
+            { text: 'Testing', link: '/development/testing' },
+            { text: 'Customization', link: '/development/customization' },
+            { text: 'Deployment', link: '/development/deployment' },
+        ],
     },
-} as const
+    {
+        text: 'Features',
+        items: [
+            { text: 'Authentication', link: '/features/authentication' },
+            { text: 'Two-factor authentication', link: '/features/two-factor' },
+            { text: 'Theming', link: '/features/theming' },
+            { text: 'Layouts & navigation', link: '/features/layouts' },
+            { text: 'Messaging & errors', link: '/features/messaging' },
+            { text: 'TypeScript & data', link: '/features/typescript' },
+            { text: 'Pagination', link: '/features/pagination' },
+            { text: 'Server-side rendering', link: '/features/ssr' },
+        ],
+    },
+    {
+        text: 'Troubleshooting',
+        items: [
+            { text: 'Common issues', link: '/troubleshooting' },
+        ],
+    },
+]
 
-function pageLink(locale: Locale, key: PageKey): string {
-    const prefix = locale === 'en' ? '' : `/${locale}`
+const ruSidebar = [
+    {
+        text: 'Начало работы',
+        items: [
+            { text: 'Введение', link: '/ru/get-started/introduction' },
+            { text: 'Установка', link: '/ru/get-started/installation' },
+            { text: 'Структура проекта', link: '/ru/get-started/project-structure' },
+        ],
+    },
+    {
+        text: 'Руководство',
+        items: [
+            { text: 'Добавление страницы', link: '/ru/guide/add-a-page' },
+        ],
+    },
+    {
+        text: 'Разработка',
+        items: [
+            { text: 'DDEV', link: '/ru/development/ddev' },
+            { text: 'Тестирование', link: '/ru/development/testing' },
+            { text: 'Кастомизация', link: '/ru/development/customization' },
+            { text: 'Деплой', link: '/ru/development/deployment' },
+        ],
+    },
+    {
+        text: 'Возможности',
+        items: [
+            { text: 'Аутентификация', link: '/ru/features/authentication' },
+            { text: 'Двухфакторная аутентификация', link: '/ru/features/two-factor' },
+            { text: 'Темы оформления', link: '/ru/features/theming' },
+            { text: 'Макеты и навигация', link: '/ru/features/layouts' },
+            { text: 'Сообщения и ошибки', link: '/ru/features/messaging' },
+            { text: 'TypeScript и данные', link: '/ru/features/typescript' },
+            { text: 'Пагинация', link: '/ru/features/pagination' },
+            { text: 'Серверный рендеринг', link: '/ru/features/ssr' },
+        ],
+    },
+    {
+        text: 'Устранение неполадок',
+        items: [
+            { text: 'Типичные проблемы', link: '/ru/troubleshooting' },
+        ],
+    },
+]
 
-    return `${prefix}/${paths[key]}`
-}
-
-function nav(locale: Locale) {
-    return [
-        { text: sections[locale].guide, link: pageLink(locale, 'introduction') },
-        { text: sections[locale].features, link: pageLink(locale, 'authentication') },
-        { text: sections[locale].laravel, link: 'https://laravel.com/docs/master' },
-        { text: sections[locale].openvue, link: 'https://openvue.dev/' },
-    ]
-}
-
-function sidebar(locale: Locale) {
-    return [
-        {
-            text: sections[locale].getStarted,
-            items: [
-                { text: titles.introduction[locale], link: pageLink(locale, 'introduction') },
-                { text: titles.installation[locale], link: pageLink(locale, 'installation') },
-            ],
-        },
-        {
-            text: sections[locale].development,
-            items: [
-                { text: titles.ddev[locale], link: pageLink(locale, 'ddev') },
-                { text: titles.ai[locale], link: pageLink(locale, 'ai') },
-            ],
-        },
-        {
-            text: sections[locale].features,
-            items: [
-                { text: titles.authentication[locale], link: pageLink(locale, 'authentication') },
-                { text: titles.twoFactor[locale], link: pageLink(locale, 'twoFactor') },
-                { text: titles.theming[locale], link: pageLink(locale, 'theming') },
-                { text: titles.layouts[locale], link: pageLink(locale, 'layouts') },
-                { text: titles.messaging[locale], link: pageLink(locale, 'messaging') },
-                { text: titles.typescript[locale], link: pageLink(locale, 'typescript') },
-                { text: titles.ssr[locale], link: pageLink(locale, 'ssr') },
-                {
-                    text: sections[locale].composables,
-                    collapsed: false,
-                    items: [
-                        { text: titles.usePaginatedData[locale], link: pageLink(locale, 'usePaginatedData') },
-                        { text: titles.usePaginatedDataTable[locale], link: pageLink(locale, 'usePaginatedDataTable') },
-                    ],
+const ruSearch = {
+    provider: 'local',
+    options: {
+        translations: {
+            button: {
+                buttonText: 'Поиск',
+                buttonAriaLabel: 'Поиск',
+            },
+            modal: {
+                displayDetails: 'Показать подробный список',
+                resetButtonTitle: 'Сбросить поиск',
+                backButtonTitle: 'Закрыть поиск',
+                noResultsText: 'Ничего не найдено по запросу',
+                footer: {
+                    selectText: 'выбрать',
+                    navigateText: 'перейти',
+                    closeText: 'закрыть',
                 },
-            ],
+            },
         },
-    ]
-}
-
-function themeConfig(locale: Locale) {
-    return {
-        nav: nav(locale),
-        sidebar: sidebar(locale),
-        outline: {
-            level: [2, 3],
-            label: sections[locale].outline,
-        },
-        docFooter: {
-            prev: sections[locale].prev,
-            next: sections[locale].next,
-        },
-        lastUpdated: {
-            text: sections[locale].lastUpdated,
-        },
-        footer: {
-            message: sections[locale].footerMessage,
-            copyright: 'Copyright © 2026 webtoucher',
-        },
-    }
-}
+    },
+} as const
 
 export default defineConfig({
     base,
     srcDir: './src',
+    lastUpdated: true,
     title: 'Laravel + OpenVue',
     description: 'Documentation for the Laravel + OpenVue starter kit',
     appearance: true,
     markdown: {
-        lineNumbers: true,
         theme: {
             light: 'github-light',
             dark: 'tokyo-night',
@@ -176,27 +148,57 @@ export default defineConfig({
         root: {
             label: '🇬🇧 English',
             lang: 'en',
-            themeConfig: themeConfig('en'),
+            themeConfig: {
+                nav: enNav,
+                sidebar: enSidebar,
+                footer: {
+                    message: 'Released under the MIT License.',
+                    copyright: 'Copyright © 2026 webtoucher',
+                },
+            },
         },
         ru: {
             label: '🇷🇺 Русский',
             lang: 'ru',
             link: '/ru/',
-            themeConfig: themeConfig('ru'),
-        },
-        zh: {
-            label: '🇨🇳 中文',
-            lang: 'zh',
-            link: '/zh/',
-            themeConfig: themeConfig('zh'),
+            title: 'Laravel + OpenVue',
+            description: 'Документация стартового набора Laravel + OpenVue',
+            themeConfig: {
+                nav: ruNav,
+                sidebar: ruSidebar,
+                search: ruSearch,
+                outline: {
+                    // Locale themeConfig is merged shallowly, so the shared level must be spread in.
+                    ...outline,
+                    label: 'На этой странице',
+                },
+                docFooter: {
+                    prev: 'Предыдущая страница',
+                    next: 'Следующая страница',
+                },
+                lastUpdated: {
+                    text: 'Обновлено',
+                },
+                langMenuLabel: 'Сменить язык',
+                darkModeSwitchLabel: 'Оформление',
+                lightModeSwitchTitle: 'Переключить на светлую тему',
+                darkModeSwitchTitle: 'Переключить на тёмную тему',
+                sidebarMenuLabel: 'Меню',
+                returnToTopLabel: 'Наверх',
+                footer: {
+                    message: 'Распространяется по лицензии MIT.',
+                    copyright: 'Copyright © 2026 webtoucher',
+                },
+            },
         },
     },
     themeConfig: {
-        socialLinks: [
-            { icon: 'github', link: 'https://github.com/webtoucher/laravel-openvue-starter-kit' },
-        ],
         search: {
             provider: 'local',
         },
+        outline,
+        socialLinks: [
+            { icon: 'github', link: 'https://github.com/webtoucher/laravel-openvue-starter-kit' },
+        ],
     },
 })

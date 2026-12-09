@@ -1,42 +1,33 @@
-# Messaging and errors
+# Messaging & errors
 
 The starter kit uses Inertia flash data and OpenVue `Message` and `Toast` components for user feedback.
 
 ## Flash messages
 
-Server-driven messages are flashed with `Inertia::flash()`. The suffix of the flash key decides how the message is rendered:
+Server messages are flashed with `Inertia::flash()`. The suffix of the flash key controls how the message is rendered:
 
 | Key suffix | Rendering |
 | --- | --- |
-| `<severity>_message` | Inline, closable OpenVue `Message` |
-| `<severity>_toast` | OpenVue `Toast` notification |
+| `_message` | Inline, closable `Message` |
+| `_toast` | Toast notification |
 
-Supported severity prefixes are `success`, `info`, `warn`, `warning`, and `error`. Unknown prefixes fall back to `secondary`.
+The severity prefix can be `success`, `info`, `warn`, `warning`, or `error`. Unknown prefixes use the `secondary` severity.
 
 ```php
 Inertia::flash('success_toast', 'Changes saved');
 Inertia::flash('warn_message', 'You are running low on tokens.');
-```
 
-Multiple messages can be flashed at once:
-
-```php
 Inertia::flash([
     'success_toast' => 'Account created',
     'info_message' => 'Next step: review your settings',
 ]);
 ```
 
-## Where messages are rendered
-
-- `resources/js/components/FlashMessages.vue` renders inline messages from `page.flash`.
-- `resources/js/components/AppRoot.vue` listens for Inertia's global `flash` event and adds toasts.
-
-`AppRoot.vue` wraps the entire Inertia application and also renders the global `<Toast position="bottom-right" />`. Keep server mutation success toasts centralized there; page callbacks should reset local UI state instead of duplicating the toast.
+`resources/js/components/FlashMessages.vue` renders inline messages from `page.flash`. `resources/js/components/AppRoot.vue` listens for Inertia's global flash event and adds toasts. Server mutation toasts are handled in `AppRoot.vue`; page callbacks should only update local UI state.
 
 ## Client-only toasts
 
-For actions that never reach the server, such as copying a value to the clipboard, use `useToast()` from `openvue/usetoast` directly:
+For actions that do not reach the server, use `useToast()` directly:
 
 ```ts
 import { useToast } from 'openvue/usetoast'
@@ -51,26 +42,45 @@ toast.add({
 })
 ```
 
-## Automatic error toasts
+## Error responses
 
-Inertia mutations normally show a full-page error modal for failed XHR responses. The starter kit replaces that behavior for Inertia requests:
+For Inertia mutations, the application replaces Inertia's default error modal with toasts:
 
 - `4xx` responses produce a warning toast.
 - `5xx` responses produce an error toast.
 - Network failures produce a connection error toast.
 
-This is implemented with the `respond()` exception callback in `bootstrap/app.php` and the `httpException` and `networkError` listeners in `AppRoot.vue`.
+This behavior is implemented by the `respond()` callback in `bootstrap/app.php` and the `httpException` and `networkError` listeners in `AppRoot.vue`.
 
-Error text and per-status messages are configured in `config/errors.php`. Statuses without a specific entry use the `4xx` or `5xx` defaults.
+Error text and severity are configured in `config/errors.php`. The file has defaults for whole 4xx and 5xx ranges and per-status entries for `401`, `403`, `404`, `419`, `429`, `500`, and `503`. A shortened version:
 
-A `419` response redirects back with a `warn_message` flash instead of a toast. For non-Inertia GET requests, error responses render the `Error` Inertia page rather than a toast.
+```php
+return [
+    'defaults' => [
+        '4xx' => [
+            'detail' => 'Sorry, your request could not be completed.',
+            'severity' => 'warn',
+        ],
+        '5xx' => [
+            'detail' => 'Whoops, something went wrong on our end. Please try again.',
+            'severity' => 'error',
+        ],
+    ],
+    'statuses' => [
+        404 => [
+            'detail' => 'Sorry, the resource you are looking for could not be found.',
+            'severity' => 'warn',
+        ],
+    ],
+];
+```
+
+A `419` response redirects back with a `warn_message` flash. Non-Inertia `GET` errors render the `Error` page.
 
 ## Validation errors
 
-`resources/js/components/InputErrors.vue` accepts either a string or an array of strings. Inertia commonly provides a single validation error as a string, so the component normalizes the value before rendering one `Message` per error:
+`InputErrors.vue` accepts a string or an array of strings and renders one message per error:
 
 ```vue
 <InputErrors :errors="form.errors.email" />
 ```
-
-The normalization prevents a string from being iterated character by character, which would render one message per letter.

@@ -1,10 +1,10 @@
 # TypeScript и данные
 
-PHP-пейлоады типизируются через `spatie/laravel-data`, а фронтенд-контракты генерируются через `spatie/laravel-typescript-transformer`.
+PHP-пейлоады типизируются через `spatie/laravel-data`, а фронтенд-декларации генерируются через `spatie/laravel-typescript-transformer`.
 
 ## Data-классы
 
-Общие структурированные пейлоады находятся в `app/Data`. Пометьте класс атрибутом `#[TypeScript]`, чтобы включить его в сгенерированные декларации:
+Структурированные пейлоады храните в `app/Data` и помечайте атрибутом `#[TypeScript]`:
 
 ```php
 use Spatie\LaravelData\Data;
@@ -25,15 +25,14 @@ class UserData extends Data
 
 `UserData` передаётся через `HandleInertiaRequests` как `auth.user`.
 
-## Конфигурация трансформера
+## Сгенерированные файлы
 
-`App\Providers\TypeScriptTransformerServiceProvider` настраивает:
+`App\Providers\TypeScriptTransformerServiceProvider` настраивает трансформер:
 
-- Каталоги преобразования: `app/Data`.
-- Каталог вывода: `resources/js/types`.
-- Writer: `generated.d.ts`.
-- Вывод хелпера маршрутов: `resources/js/utils/route.ts`.
-- Замену значений Carbon на `string`.
+- Исходный каталог: `app/Data`
+- Вывод: `resources/js/types/generated.d.ts`
+- Помощник маршрутов: `resources/js/utils/route.ts`
+- Значения Carbon: `string`
 
 Запускайте трансформер после изменения Data-классов или сигнатур маршрутов:
 
@@ -41,45 +40,35 @@ class UserData extends Data
 ddev artisan typescript:transform
 ```
 
-`ddev composer dev` также запускает трансформер в режиме наблюдения.
-
-Не редактируйте вручную `resources/js/types/generated.d.ts` и `resources/js/utils/route.ts`. Это сгенерированные файлы.
+`ddev composer dev` также запускает его в режиме наблюдения. Оба файла создаются трансформером и хранятся в репозитории. При деплое трансформер не запускается, поэтому после изменения Data-классов или сигнатур маршрутов перегенерируйте файлы и закоммитьте их.
 
 ## Общие пропсы страниц
 
-Используйте `SharedPageProps<T>` из `@/types` для пропсов страниц:
+Для пропсов страниц используйте `SharedPageProps<T>`:
 
 ```ts
 import type { SharedPageProps } from '@/types'
 
 defineProps<SharedPageProps<{
-    contacts: LengthAwarePaginator<App.Data.ContactData>
+    users: LengthAwarePaginator<App.Data.UserData>
 }>>()
 ```
 
-Общая структура включает:
+Общая нагрузка включает цветовой режим, имя текущего маршрута, аутентифицированного пользователя и текущие параметры запроса.
 
-- `colorScheme`
-- `currentRouteName`
-- `auth.user`
-- `queryParams`
+## Пагинаторы
 
-Держите `SharedPageProps` и `HandleInertiaRequests` согласованными при изменении общих данных.
-
-## Пагинированные данные
-
-Используйте тип `LengthAwarePaginator<T>` для пагинаторов Laravel. Если вы преобразуете элементы пагинатора в Data-объекты, преобразуйте элементы и укажите generic-тип:
+Пагинаторы Laravel типизируются как `LengthAwarePaginator<T>`. Преобразуйте элементы пагинатора в Data-объекты в контроллере:
 
 ```php
-$contacts = $request->user()
-    ->contacts()
+$users = User::query()
     ->paginate()
-    ->through(fn (Contact $contact) => ContactData::from($contact));
+    ->through(fn (User $user) => UserData::from($user));
 ```
 
-Тогда тип пропса на фронтенде будет `LengthAwarePaginator<App.Data.ContactData>`.
+Затем укажите тип пропса `LengthAwarePaginator<App.Data.UserData>`. Фильтрация и сортировка описаны в разделе [Пагинация](/ru/features/pagination).
 
-## Хелпер маршрутов
+## Помощник маршрутов
 
 Импортируйте именованные маршруты из `@/utils/route`:
 
@@ -90,12 +79,11 @@ route('dashboard')
 route('profile.edit')
 ```
 
-Хелпер генерируется из маршрутов Laravel. Перегенерируйте его при изменении сигнатур маршрутов.
+Помощник генерируется из маршрутов Laravel.
 
-## Проверка типов
+## Проверки
 
 ```bash
 ddev npm run typecheck
+ddev npm run lint
 ```
-
-Команда запускает `vue-tsc --noEmit`. Запускайте её вместе с PHPStan перед созданием pull request.

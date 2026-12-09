@@ -9,10 +9,9 @@
         "docs:check": "node scripts/check-locales.mjs"
     },
     "devDependencies": {
-        "@types/node": "^24.19.4",
         "vitepress": "^1.6.3"
     },
     "engines": {
-        "node": ">=20"
+        "node": ">=24"
     }
 }

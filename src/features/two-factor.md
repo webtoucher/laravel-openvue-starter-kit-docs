@@ -1,52 +1,29 @@
 # Two-factor authentication
 
-Two-factor authentication is implemented with Fortify's TOTP support. Confirmation and password confirmation are both enabled in `config/fortify.php`.
+Two-factor authentication uses Fortify's TOTP support. Confirmation and password confirmation are enabled in `config/fortify.php`.
 
-## Setup flow
+## Setup
 
-1. Open `/settings/two-factor`. Fortify requires the current password before showing the page.
-2. The page shows a QR code, a manual setup key, and a six-digit confirmation field.
-3. Scan the QR code with an authenticator app, or enter the setup key manually.
-4. Enter the six-digit code. The form submits automatically when the sixth digit is entered.
-5. After confirmation, the page shows recovery codes and a success toast.
+1. Open `/settings/two-factor`. Fortify asks for the current password first.
+2. Scan the QR code with an authenticator app or enter the manual setup key.
+3. Enter the six-digit code. The form submits automatically when the sixth digit is entered.
+4. Confirm the setup and save the recovery codes.
 
-The setup form deliberately has no Continue button. The code input is watched in `resources/js/pages/settings/TwoFactor.vue`, and submission starts as soon as the code reaches six digits and no request is already in flight.
-
-## QR code quiet zone
-
-Fortify generates the QR code with no margin. The modal background is dark, so the dark modules at the edge of the QR code can merge with the background and make scanning unreliable.
-
-The QR wrapper in `TwoFactor.vue` therefore adds a white quiet zone:
-
-```vue
-<div
-    v-if="qrCode"
-    class="mx-auto w-fit [border-radius:var(--p-card-border-radius)] border dynamic-border bg-white p-[20px] [&_svg]:block"
-    v-html="qrCode"
-/>
-```
-
-Do not remove the white background or padding. Manual setup-key entry is a fallback, not a replacement for a scannable QR code.
+The QR code is displayed on a white background with padding so authenticator apps can detect its edges reliably. Manual key entry remains available if scanning is not possible.
 
 ## Login challenge
 
-When a user with confirmed two-factor authentication signs in, Fortify redirects to `/two-factor-challenge`.
+After a user with confirmed two-factor authentication signs in, Fortify redirects to `/two-factor-challenge`.
 
-- In authenticator mode, the six-digit code submits automatically. There is no Continue button.
-- In recovery-code mode, the Continue button remains because recovery codes do not have a fixed length that can trigger auto-submit.
+- In authenticator mode, the six-digit code submits automatically.
+- In recovery-code mode, submit the form with the Continue button because recovery codes do not have a fixed length.
 
-The challenge behavior lives in `resources/js/pages/auth/TwoFactorChallenge.vue`.
+The challenge page is `resources/js/pages/auth/TwoFactorChallenge.vue`. The setup page is `resources/js/pages/settings/TwoFactor.vue`.
 
 ## Recovery codes
 
-Recovery codes are available after confirmation and can be regenerated from the two-factor settings page. Store them somewhere safe. Each code can be used once to complete a login when the authenticator is unavailable.
+Recovery codes are shown after confirmation and can be regenerated from the two-factor settings page. Each code can be used once when the authenticator is unavailable.
 
-## Key files
+## Disabling two-factor authentication
 
-| File | Responsibility |
-| --- | --- |
-| `config/fortify.php` | Enables two-factor authentication with confirmation and password confirmation |
-| `app/Http/Controllers/Settings/TwoFactorAuthenticationController.php` | Loads the QR code, setup key, and recovery codes |
-| `resources/js/pages/settings/TwoFactor.vue` | Setup, confirmation, recovery codes, and disable flow |
-| `resources/js/pages/auth/TwoFactorChallenge.vue` | Login challenge |
-| `app/Providers/FortifyServiceProvider.php` | Two-factor challenge view and confirmation response |
+Users can disable two-factor authentication from the settings page after confirming their password. To remove the feature from the application, see [Customization](/development/customization).

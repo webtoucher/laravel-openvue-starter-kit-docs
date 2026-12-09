@@ -1,42 +1,33 @@
 # Сообщения и ошибки
 
-Стартовый набор использует flash-данные Inertia и компоненты `Message` и `Toast` OpenVue для обратной связи с пользователем.
+Стартовый набор использует flash-данные Inertia и компоненты `Message` и `Toast` из OpenVue для обратной связи пользователю.
 
 ## Flash-сообщения
 
-Серверные сообщения передаются через `Inertia::flash()`. Суффикс ключа определяет способ отображения:
+Серверные сообщения передаются через `Inertia::flash()`. От суффикса ключа зависит, как отрисуется сообщение:
 
 | Суффикс ключа | Отображение |
 | --- | --- |
-| `<severity>_message` | Встроенный закрываемый `Message` OpenVue |
-| `<severity>_toast` | Уведомление `Toast` OpenVue |
+| `_message` | Встроенный `Message` с возможностью закрыть |
+| `_toast` | Всплывающее уведомление |
 
-Поддерживаемые префиксы важности: `success`, `info`, `warn`, `warning`, `error`. Неизвестные префиксы получают важность `secondary`.
-
-```php
-Inertia::flash('success_toast', 'Изменения сохранены');
-Inertia::flash('warn_message', 'У вас заканчиваются токены.');
-```
-
-Можно передать несколько сообщений сразу:
+Префикс серьёзности может быть `success`, `info`, `warn`, `warning` или `error`. Неизвестные префиксы используют серьёзность `secondary`.
 
 ```php
+Inertia::flash('success_toast', 'Changes saved');
+Inertia::flash('warn_message', 'You are running low on tokens.');
+
 Inertia::flash([
-    'success_toast' => 'Аккаунт создан',
-    'info_message' => 'Следующий шаг: проверьте настройки',
+    'success_toast' => 'Account created',
+    'info_message' => 'Next step: review your settings',
 ]);
 ```
 
-## Где рендерятся сообщения
-
-- `resources/js/components/FlashMessages.vue` рендерит встроенные сообщения из `page.flash`.
-- `resources/js/components/AppRoot.vue` слушает глобальное событие `flash` Inertia и добавляет тосты.
-
-`AppRoot.vue` оборачивает всё приложение Inertia и также рендерит глобальный `<Toast position="bottom-right" />`. Серверные тосты об успешных мутациях должны оставаться централизованными здесь; колбэки страниц должны сбрасывать локальное состояние UI, а не дублировать тост.
+`resources/js/components/FlashMessages.vue` рендерит встроенные сообщения из `page.flash`. `resources/js/components/AppRoot.vue` слушает глобальное событие flash в Inertia и добавляет тосты. Тосты после серверных изменений обрабатываются в `AppRoot.vue`; колбэки страниц должны обновлять только локальное состояние интерфейса.
 
 ## Тосты только на клиенте
 
-Для действий, которые не обращаются к серверу, например копирования в буфер обмена, используйте `useToast()` из `openvue/usetoast` напрямую:
+Для действий, которые не обращаются к серверу, используйте `useToast()` напрямую:
 
 ```ts
 import { useToast } from 'openvue/usetoast'
@@ -45,32 +36,51 @@ const toast = useToast()
 
 toast.add({
     severity: 'success',
-    summary: 'Скопировано',
-    detail: 'Значение скопировано в буфер обмена.',
+    summary: 'Copied',
+    detail: 'The value was copied to the clipboard.',
     life: 3000,
 })
 ```
 
-## Автоматические тосты ошибок
+## Ответы с ошибками
 
-Inertia-мутации обычно показывают полноэкранное модальное окно ошибки при неудачных XHR-запросах. Для Inertia-запросов стартовый набор заменяет это поведение:
+Для изменений через Inertia приложение заменяет стандартное модальное окно ошибок Inertia на тосты:
 
 - Ответы `4xx` показывают предупреждающий тост.
-- Ответы `5xx` показывают тост ошибки.
-- Сетевые сбои показывают тост об ошибке соединения.
+- Ответы `5xx` показывают тост с ошибкой.
+- Сетевые сбои показывают тост о потере соединения.
 
-Это реализовано через колбэк `respond()` в `bootstrap/app.php` и обработчики событий `httpException` и `networkError` в `AppRoot.vue`.
+Это поведение реализуют колбэк `respond()` в `bootstrap/app.php` и обработчики `httpException` и `networkError` в `AppRoot.vue`.
 
-Тексты ошибок и сообщения для отдельных статусов настраиваются в `config/errors.php`. Для статусов без отдельной записи используются значения по умолчанию для `4xx` или `5xx`.
+Текст ошибок и серьёзность настраиваются в `config/errors.php`. В файле есть значения по умолчанию для диапазонов 4xx и 5xx и отдельные записи для `401`, `403`, `404`, `419`, `429`, `500` и `503`. Сокращённый пример:
 
-Ответ `419` перенаправляет назад с flash-сообщением `warn_message`, а не с тостом. Для обычных GET-запросов вне Inertia ответы с ошибкой рендерят Inertia-страницу `Error`, а не тост.
+```php
+return [
+    'defaults' => [
+        '4xx' => [
+            'detail' => 'Sorry, your request could not be completed.',
+            'severity' => 'warn',
+        ],
+        '5xx' => [
+            'detail' => 'Whoops, something went wrong on our end. Please try again.',
+            'severity' => 'error',
+        ],
+    ],
+    'statuses' => [
+        404 => [
+            'detail' => 'Sorry, the resource you are looking for could not be found.',
+            'severity' => 'warn',
+        ],
+    ],
+];
+```
+
+Ответ `419` перенаправляет назад с flash-сообщением `warn_message`. Ошибки `GET` вне Inertia рендерят страницу `Error`.
 
 ## Ошибки валидации
 
-`resources/js/components/InputErrors.vue` принимает строку или массив строк. Inertia часто передаёт одну ошибку валидации строкой, поэтому компонент нормализует значение и рендерит один `Message` на каждую ошибку:
+`InputErrors.vue` принимает строку или массив строк и рендерит по одному сообщению на ошибку:
 
 ```vue
 <InputErrors :errors="form.errors.email" />
 ```
-
-Нормализация не позволяет строке итерироваться по символам, из-за чего раньше мог отображаться один `Message` на каждую букву.
