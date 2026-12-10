@@ -32,7 +32,7 @@ Roles and permissions, multi-tenancy, API tokens, billing, an admin panel, and i
 
 ## Updates
 
-This is a template repository, not a package. Create your repository from it once; later changes to the template are not merged into existing projects automatically. Changes are published in [GitHub releases](https://github.com/webtoucher/laravel-openvue-starter-kit/releases).
+This starter kit can be installed with `composer create-project` (see [Installation](/get-started/installation)) or used as a GitHub template. Once a project is created, later changes to the starter kit are not merged into existing projects automatically. Changes are published in [GitHub releases](https://github.com/webtoucher/laravel-openvue-starter-kit/releases).
 
 ## Naming notes
 
@@ -43,6 +43,10 @@ OpenVue keeps several names from the PrimeVue API for compatibility. In this pro
 - The auto-import resolver is imported as `PrimeVueResolver`.
 
 These names are part of the OpenVue package layout; application code uses OpenVue imports and components.
+
+## Feedback
+
+Questions, suggestions, and bug reports are welcome in [GitHub Issues](https://github.com/webtoucher/laravel-openvue-starter-kit/issues).
 
 ## Next steps
 

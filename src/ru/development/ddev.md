@@ -41,7 +41,7 @@ ddev exec vendor/bin/pint
 ddev npm run dev
 ```
 
-Vite доступен через роутер DDEV по HTTPS, поэтому HMR использует `wss`. Протокол выбирается из `APP_URL` в `vite.config.ts`. Если вы меняете имя хоста, обновите `VITE_HOST_DOMAIN` в `.env`. Если меняете порт Vite, обновите `VITE_APP_PORT` и запись `web_extra_exposed_ports` в `.ddev/config.yaml`.
+Vite доступен через роутер DDEV по HTTPS, поэтому HMR использует `wss`. Протокол выбирается из `APP_URL` в `vite.config.ts`. `VITE_HOST_DOMAIN` по умолчанию равен `${DDEV_PROJECT}.ddev.site` и следует за именем проекта DDEV; переопределите его в `.env`, если используете собственное имя хоста. Если меняете порт Vite, обновите `VITE_APP_PORT` и запись `web_extra_exposed_ports` в `.ddev/config.yaml`.
 
 Чтобы одновременно запустить Vite, обработчик очереди, просмотр логов и TypeScript-трансформер:
 

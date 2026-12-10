@@ -41,7 +41,7 @@ Run Vite in a separate terminal:
 ddev npm run dev
 ```
 
-Vite is exposed through the DDEV router over HTTPS, so HMR uses `wss`. The protocol is selected from `APP_URL` in `vite.config.ts`. If you change the project hostname, update `VITE_HOST_DOMAIN` in `.env`. If you change the Vite port, update `VITE_APP_PORT` and the `web_extra_exposed_ports` entry in `.ddev/config.yaml`.
+Vite is exposed through the DDEV router over HTTPS, so HMR uses `wss`. The protocol is selected from `APP_URL` in `vite.config.ts`. `VITE_HOST_DOMAIN` defaults to `${DDEV_PROJECT}.ddev.site`, so it follows the DDEV project name; override it in `.env` if you use a custom hostname. If you change the Vite port, update `VITE_APP_PORT` and the `web_extra_exposed_ports` entry in `.ddev/config.yaml`.
 
 To run Vite, the queue listener, the log viewer, and the TypeScript transformer together:
 

@@ -2,57 +2,98 @@
 
 ## Требования
 
-- [DDEV](https://ddev.com/) с Docker или Podman
-- Git
+- [DDEV](https://ddev.com/) 1.25.6 или новее с Docker или Podman
+- PHP и Composer 2 на хосте (необязательно; только для распаковки на хосте)
 
-DDEV предоставляет PHP, Composer, Node.js и PostgreSQL внутри контейнеров. Устанавливать эти инструменты на хост не нужно.
+DDEV предоставляет PHP 8.6, Composer, Node.js и PostgreSQL 18 внутри контейнеров. При распаковке на хосте Composer используется только для загрузки файлов; подойдёт любая версия PHP, поддерживаемая Composer, потому что требования платформы на хосте игнорируются.
 
 ## Создание проекта
 
+Рекомендуемый способ — распаковать стартовый набор через Composer на хосте, а все зависимости установить внутри DDEV:
+
 ```bash
-git clone https://github.com/webtoucher/laravel-openvue-starter-kit.git your-project-name
+composer create-project \
+  --no-install --no-scripts --ignore-platform-reqs \
+  webtoucher/laravel-openvue-starter-kit your-project-name
 cd your-project-name
 ```
 
-Также можно создать репозиторий из GitHub-шаблона или скачать ZIP-архив.
+Если Composer на хосте не установлен, создайте проект средствами DDEV:
+
+```bash
+mkdir your-project-name && cd your-project-name
+ddev config --project-type=laravel --docroot=public --php-version=8.6 --database=postgres:18
+ddev composer create-project webtoucher/laravel-openvue-starter-kit .
+ddev restart
+```
 
 ## Настройка приложения
 
+Для распаковки на хосте:
+
 ```bash
 ddev start
-ddev composer install
 cp .env.example .env
+ddev composer install
 ddev artisan key:generate
-ddev artisan migrate
+ddev artisan app:install
+ddev npm install
+ddev npm run dev
+```
+
+При создании проекта средствами DDEV файл `.env` и ключ приложения создаются автоматически, поэтому продолжайте с:
+
+```bash
+ddev artisan app:install
 ddev npm install
 ddev npm run dev
 ```
 
 Запускайте `ddev npm run dev` в отдельном терминале во время работы над фронтендом.
 
+## Дополнительные возможности
+
+Команда `app:install` спрашивает, какие необязательные части включить. Чтобы пропустить вопросы, используйте флаги, например в CI:
+
+```bash
+ddev artisan app:install --examples --redis --redis-usage=cache,queue --no-migrate --no-interaction
+```
+
+| Параметр | Описание |
+| --- | --- |
+| `--examples` / `--no-examples` | Установить примеры страниц с компонентами, маршруты и тесты |
+| `--redis` / `--no-redis` | Настроить Redis |
+| `--redis-usage=cache,queue,sessions` | Какие возможности Redis включить; подразумевает `--redis` |
+| `--migrate` / `--no-migrate` | Выполнить миграции базы данных |
+| `--force` | Перезаписать существующие примеры и настройки Redis |
+
+Без флагов установщик использует значения по умолчанию: без примеров, без Redis, миграции включены. Если Redis включён в DDEV, установщик копирует compose-файл Redis и просит выполнить `ddev restart`.
+
 ## Адреса
 
 | Сервис | Адрес |
 | --- | --- |
-| Приложение | <https://laravel-openvue-starter-kit.ddev.site> |
-| Mailpit | <https://laravel-openvue-starter-kit.ddev.site:8026> |
-| Vite | <https://laravel-openvue-starter-kit.ddev.site:5173> |
+| Приложение | `https://<project>.ddev.site` |
+| Mailpit | `https://<project>.ddev.site:8026` |
+| Vite | `https://<project>.ddev.site:5173` |
+
+`<project>` — имя проекта DDEV, по умолчанию совпадает с именем каталога.
 
 ## Проверка установки
 
-1. Откройте <https://laravel-openvue-starter-kit.ddev.site>.
+1. Откройте `https://<project>.ddev.site`.
 2. Зарегистрируйте пользователя.
-3. Откройте Mailpit по адресу <https://laravel-openvue-starter-kit.ddev.site:8026> и найдите письмо для подтверждения email.
+3. Откройте Mailpit по адресу `https://<project>.ddev.site:8026` и найдите письмо для подтверждения email.
 4. Перейдите по ссылке из письма; приложение перенаправит на `/dashboard`.
 
 ![Панель после входа](/screenshots/dashboard.png)
 
 ## Окружение
 
-`.env.example` уже настроен для DDEV. Основные значения:
+`.env.example` уже настроен для DDEV и вычисляет имя хоста из имени проекта DDEV. Основные значения:
 
 ```dotenv
-APP_URL=https://laravel-openvue-starter-kit.ddev.site
+APP_URL=https://${DDEV_PROJECT}.ddev.site
 
 DB_CONNECTION=pgsql
 DB_HOST=db
@@ -62,7 +103,7 @@ DB_USERNAME=db
 DB_PASSWORD=db
 
 VITE_APP_PORT=5173
-VITE_HOST_DOMAIN=laravel-openvue-starter-kit.ddev.site
+VITE_HOST_DOMAIN=${DDEV_PROJECT}.ddev.site
 ```
 
 Файл `.env` содержит ключ приложения и локальные учётные данные и не попадает в репозиторий.
