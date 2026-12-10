@@ -67,7 +67,7 @@ ddev artisan app:install --examples --redis --redis-usage=cache,queue --no-migra
 | `--migrate` / `--no-migrate` | Run database migrations |
 | `--force` | Overwrite existing example files and Redis settings |
 
-Without flags, the installer uses these defaults: no example pages, no Redis, and migrations enabled. When Redis is enabled in DDEV, the installer copies the Redis compose file and asks you to run `ddev restart`.
+Without flags, the installer uses these defaults: no example pages, no Redis, and migrations enabled. When Redis is enabled in DDEV, the installer copies the Redis compose file and asks you to run `ddev restart`. The installer adds `predis/predis` to the project only when Redis is enabled.
 
 ## URLs
 
