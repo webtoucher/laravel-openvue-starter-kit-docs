@@ -2,7 +2,14 @@
 
 ## Vite assets do not load
 
-Check that `ddev npm run dev` is running and that `APP_URL` matches the DDEV hostname. If the hostname changed, update `VITE_HOST_DOMAIN` in `.env` and restart DDEV.
+Check that the Vite daemon is running and that `APP_URL` matches the DDEV hostname:
+
+```bash
+ddev vite status
+ddev vite restart
+```
+
+If the hostname changed, update `VITE_HOST_DOMAIN` in `.env` and restart DDEV. Check the Vite output in `ddev logs -s web -f`.
 
 The browser loads Vite over HTTPS. HMR uses `wss`, and the protocol is selected from `APP_URL` in `vite.config.ts`.
 
@@ -25,12 +32,12 @@ Open Mailpit at <https://laravel-openvue-starter-kit.ddev.site:8026>. If message
 
 ## Vite manifest not found
 
-Build the frontend or start the development server:
+Build the frontend or restart the development server:
 
 ```bash
 ddev npm run build
 # or
-ddev npm run dev
+ddev vite restart
 ```
 
 ## SSR page returns an error

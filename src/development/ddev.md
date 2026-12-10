@@ -29,21 +29,34 @@ Run project commands through DDEV:
 ddev composer install
 ddev artisan migrate
 ddev npm install
-ddev npm run dev
+ddev vite status
 ddev exec vendor/bin/pint
 ```
 
 ## Frontend development
 
-Run Vite in a separate terminal:
+Vite runs as a DDEV daemon and starts automatically after `ddev npm install`. It waits for `.env` and the Vite binary before starting.
+
+Control the daemon with:
 
 ```bash
-ddev npm run dev
+ddev vite start
+ddev vite stop
+ddev vite restart
+ddev vite status
+```
+
+Without an action, `ddev vite` shows the status. Restart Vite after changing `vite.config.ts` or the Vite-related values in `.env`.
+
+Follow the Vite output in the web container logs:
+
+```bash
+ddev logs -s web -f
 ```
 
 Vite is exposed through the DDEV router over HTTPS, so HMR uses `wss`. The protocol is selected from `APP_URL` in `vite.config.ts`. `VITE_HOST_DOMAIN` defaults to `${DDEV_PROJECT}.ddev.site`, so it follows the DDEV project name; override it in `.env` if you use a custom hostname. If you change the Vite port, update `VITE_APP_PORT` and the `web_extra_exposed_ports` entry in `.ddev/config.yaml`.
 
-To run Vite, the queue listener, the log viewer, and the TypeScript transformer together:
+To run the queue listener, the log viewer, and the TypeScript transformer together (Vite keeps running as a daemon):
 
 ```bash
 ddev composer dev

@@ -38,7 +38,6 @@ ddev composer install
 ddev artisan key:generate
 ddev artisan app:install
 ddev npm install
-ddev npm run dev
 ```
 
 For the DDEV-only flow, `.env` and the application key are created by `composer create-project`, so continue with:
@@ -46,10 +45,9 @@ For the DDEV-only flow, `.env` and the application key are created by `composer 
 ```bash
 ddev artisan app:install
 ddev npm install
-ddev npm run dev
 ```
 
-Run `ddev npm run dev` in a separate terminal while you work on the frontend.
+Vite starts automatically as a DDEV daemon once the npm dependencies are installed. Restart it with `ddev vite restart` after changing `vite.config.ts` or the Vite-related values in `.env`.
 
 ## Optional features
 

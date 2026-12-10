@@ -2,7 +2,14 @@
 
 ## Не загружаются ассеты Vite
 
-Проверьте, что запущен `ddev npm run dev` и `APP_URL` совпадает с именем хоста DDEV. Если имя хоста изменилось, обновите `VITE_HOST_DOMAIN` в `.env` и перезапустите DDEV.
+Проверьте, что демон Vite запущен и `APP_URL` совпадает с именем хоста DDEV:
+
+```bash
+ddev vite status
+ddev vite restart
+```
+
+Если имя хоста изменилось, обновите `VITE_HOST_DOMAIN` в `.env` и перезапустите DDEV. Вывод Vite смотрите в `ddev logs -s web -f`.
 
 Браузер загружает Vite по HTTPS. HMR использует `wss`, а протокол выбирается из `APP_URL` в `vite.config.ts`.
 
@@ -25,12 +32,12 @@ ddev restart
 
 ## Vite manifest not found
 
-Соберите фронтенд или запустите сервер разработки:
+Соберите фронтенд или перезапустите сервер разработки:
 
 ```bash
 ddev npm run build
 # или
-ddev npm run dev
+ddev vite restart
 ```
 
 ## Страница с SSR возвращает ошибку

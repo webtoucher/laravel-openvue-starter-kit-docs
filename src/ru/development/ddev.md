@@ -29,21 +29,34 @@ ddev logs
 ddev composer install
 ddev artisan migrate
 ddev npm install
-ddev npm run dev
+ddev vite status
 ddev exec vendor/bin/pint
 ```
 
 ## Работа с фронтендом
 
-Запустите Vite в отдельном терминале:
+Vite работает как демон DDEV и запускается автоматически после `ddev npm install`. Перед запуском он ждёт появления `.env` и исполняемого файла Vite.
+
+Управляйте демоном командами:
 
 ```bash
-ddev npm run dev
+ddev vite start
+ddev vite stop
+ddev vite restart
+ddev vite status
+```
+
+Без аргумента `ddev vite` показывает статус. Перезапустите Vite после изменения `vite.config.ts` или значений Vite в `.env`.
+
+Следить за выводом Vite можно в логах веб-контейнера:
+
+```bash
+ddev logs -s web -f
 ```
 
 Vite доступен через роутер DDEV по HTTPS, поэтому HMR использует `wss`. Протокол выбирается из `APP_URL` в `vite.config.ts`. `VITE_HOST_DOMAIN` по умолчанию равен `${DDEV_PROJECT}.ddev.site` и следует за именем проекта DDEV; переопределите его в `.env`, если используете собственное имя хоста. Если меняете порт Vite, обновите `VITE_APP_PORT` и запись `web_extra_exposed_ports` в `.ddev/config.yaml`.
 
-Чтобы одновременно запустить Vite, обработчик очереди, просмотр логов и TypeScript-трансформер:
+Чтобы одновременно запустить обработчик очереди, просмотр логов и TypeScript-трансформер (Vite продолжает работать как демон):
 
 ```bash
 ddev composer dev
