@@ -178,3 +178,7 @@ server {
 ```
 
 Настройте `fastcgi_pass` под свой сокет или адрес PHP-FPM и отдавайте сайт по HTTPS с сертификатом для домена.
+
+## Laravel Octane
+
+Если проект использует Laravel Octane, запускайте RoadRunner под Supervisor или systemd и перезапускайте его при каждом деплое. Nginx должен отдавать файлы из `public` напрямую и проксировать динамические запросы на `127.0.0.1:8000` вместо PHP-FPM. См. раздел [Laravel Octane](/ru/features/octane).

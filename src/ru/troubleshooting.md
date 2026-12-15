@@ -50,3 +50,15 @@ ddev artisan inertia:start-ssr
 ```
 
 Проверьте, что порт 13714 никем не занят. См. раздел [Серверный рендеринг](/ru/features/ssr).
+
+## Octane возвращает 502 Bad Gateway
+
+Проверьте, что демон RoadRunner запущен, и посмотрите его вывод:
+
+```bash
+ddev octane status
+ddev octane restart
+ddev logs -s web -f
+```
+
+См. раздел [Laravel Octane](/ru/features/octane).

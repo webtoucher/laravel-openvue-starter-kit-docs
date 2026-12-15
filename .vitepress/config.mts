@@ -53,6 +53,7 @@ const enSidebar = [
             { text: 'TypeScript & data', link: '/features/typescript' },
             { text: 'Pagination', link: '/features/pagination' },
             { text: 'Server-side rendering', link: '/features/ssr' },
+            { text: 'Laravel Octane', link: '/features/octane' },
         ],
     },
     {
@@ -98,6 +99,7 @@ const ruSidebar = [
             { text: 'TypeScript и данные', link: '/ru/features/typescript' },
             { text: 'Пагинация', link: '/ru/features/pagination' },
             { text: 'Серверный рендеринг', link: '/ru/features/ssr' },
+            { text: 'Laravel Octane', link: '/ru/features/octane' },
         ],
     },
     {

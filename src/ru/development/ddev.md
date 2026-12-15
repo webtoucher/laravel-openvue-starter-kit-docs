@@ -1,6 +1,6 @@
 # Разработка в DDEV
 
-DDEV запускает приложение, базу данных, Node.js, Vite и Mailpit в контейнерах. Конфигурация проекта находится в `.ddev/config.yaml`.
+DDEV запускает приложение, базу данных, Node.js, Vite и Mailpit в контейнерах. Если включён Laravel Octane, также работает демон RoadRunner. Конфигурация проекта находится в `.ddev/config.yaml`.
 
 ## Сервисы
 
@@ -30,6 +30,7 @@ ddev composer install
 ddev artisan migrate
 ddev npm install
 ddev vite status
+ddev octane status
 ddev exec vendor/bin/pint
 ```
 
@@ -48,7 +49,7 @@ ddev vite status
 
 Без аргумента `ddev vite` показывает статус. Перезапустите Vite после изменения `vite.config.ts` или значений Vite в `.env`.
 
-Следить за выводом Vite можно в логах веб-контейнера:
+Следить за выводом Vite и Octane можно в логах веб-контейнера:
 
 ```bash
 ddev logs -s web -f
@@ -61,6 +62,19 @@ Vite доступен через роутер DDEV по HTTPS, поэтому HM
 ```bash
 ddev composer dev
 ```
+
+## Laravel Octane
+
+Если Octane включён при установке, он работает как демон DDEV рядом с Vite. Управляйте им командами:
+
+```bash
+ddev octane start
+ddev octane stop
+ddev octane restart
+ddev octane status
+```
+
+Без аргумента `ddev octane` показывает статус. Заметки о продакшене см. в разделе [Laravel Octane](/ru/features/octane).
 
 ## Проверки качества
 

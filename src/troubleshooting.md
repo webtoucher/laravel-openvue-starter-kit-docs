@@ -50,3 +50,15 @@ ddev artisan inertia:start-ssr
 ```
 
 Check that nothing else is using port 13714. See [Server-side rendering](/features/ssr).
+
+## Octane returns 502 Bad Gateway
+
+Check that the RoadRunner daemon is running and inspect its output:
+
+```bash
+ddev octane status
+ddev octane restart
+ddev logs -s web -f
+```
+
+See [Laravel Octane](/features/octane).

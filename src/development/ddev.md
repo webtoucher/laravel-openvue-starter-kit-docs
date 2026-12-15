@@ -1,6 +1,6 @@
 # Development with DDEV
 
-DDEV runs the application, database, Node.js, Vite, and Mailpit in containers. Project configuration lives in `.ddev/config.yaml`.
+DDEV runs the application, database, Node.js, Vite, and Mailpit in containers. When Laravel Octane is enabled, RoadRunner also runs as a daemon. Project configuration lives in `.ddev/config.yaml`.
 
 ## Services
 
@@ -30,6 +30,7 @@ ddev composer install
 ddev artisan migrate
 ddev npm install
 ddev vite status
+ddev octane status
 ddev exec vendor/bin/pint
 ```
 
@@ -48,7 +49,7 @@ ddev vite status
 
 Without an action, `ddev vite` shows the status. Restart Vite after changing `vite.config.ts` or the Vite-related values in `.env`.
 
-Follow the Vite output in the web container logs:
+Follow the Vite and Octane output in the web container logs:
 
 ```bash
 ddev logs -s web -f
@@ -61,6 +62,19 @@ To run the queue listener, the log viewer, and the TypeScript transformer togeth
 ```bash
 ddev composer dev
 ```
+
+## Laravel Octane
+
+When Octane is enabled during installation, it runs as a DDEV daemon alongside Vite. Control it with:
+
+```bash
+ddev octane start
+ddev octane stop
+ddev octane restart
+ddev octane status
+```
+
+Without an action, `ddev octane` shows the status. See [Laravel Octane](/features/octane) for production notes.
 
 ## Quality checks
 

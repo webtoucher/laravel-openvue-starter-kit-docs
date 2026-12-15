@@ -178,3 +178,7 @@ server {
 ```
 
 Adjust `fastcgi_pass` to your PHP-FPM socket or address and serve the site over HTTPS with a certificate for the domain.
+
+## Laravel Octane
+
+If the project uses Laravel Octane, run RoadRunner under Supervisor or systemd and restart it on every deployment. Nginx should serve files from `public` directly and proxy dynamic requests to `127.0.0.1:8000` instead of using PHP-FPM. See [Laravel Octane](/features/octane).
