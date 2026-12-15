@@ -1,6 +1,6 @@
 # Разработка в DDEV
 
-DDEV запускает приложение, базу данных, Node.js, Vite и Mailpit в контейнерах. Если включён Laravel Octane, также работает демон RoadRunner. Конфигурация проекта находится в `.ddev/config.yaml`.
+DDEV запускает приложение, базу данных, Node.js, Vite и Mailpit в контейнерах. Если включён Laravel Octane, также работает демон RoadRunner; если включён Broadcasting, работает демон Laravel Reverb. Конфигурация проекта находится в `.ddev/config.yaml`.
 
 ## Сервисы
 
@@ -9,6 +9,7 @@ DDEV запускает приложение, базу данных, Node.js, Vi
 - Node.js 24 и Composer 2
 - Vite на HTTPS-порту 5173
 - Mailpit на HTTPS-порту 8026
+- Reverb на HTTPS-порту 8082 при включённом Broadcasting
 
 Корень сайта — `public`.
 
@@ -31,6 +32,7 @@ ddev artisan migrate
 ddev npm install
 ddev vite status
 ddev octane status
+ddev reverb status
 ddev exec vendor/bin/pint
 ```
 
@@ -49,7 +51,7 @@ ddev vite status
 
 Без аргумента `ddev vite` показывает статус. Перезапустите Vite после изменения `vite.config.ts` или значений Vite в `.env`.
 
-Следить за выводом Vite и Octane можно в логах веб-контейнера:
+Следить за выводом Vite, Octane и Reverb можно в логах веб-контейнера:
 
 ```bash
 ddev logs -s web -f
@@ -75,6 +77,19 @@ ddev octane status
 ```
 
 Без аргумента `ddev octane` показывает статус. Заметки о продакшене см. в разделе [Laravel Octane](/ru/features/octane).
+
+## Broadcasting
+
+Если Broadcasting включён при установке, Laravel Reverb работает как демон DDEV рядом с Vite и Octane. Управляйте им командами:
+
+```bash
+ddev reverb start
+ddev reverb stop
+ddev reverb restart
+ddev reverb status
+```
+
+Без аргумента `ddev reverb` показывает статус. Использование и заметки о продакшене см. в разделе [Broadcasting](/ru/features/broadcasting).
 
 ## Проверки качества
 

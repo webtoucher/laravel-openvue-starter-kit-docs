@@ -1,6 +1,6 @@
 # Development with DDEV
 
-DDEV runs the application, database, Node.js, Vite, and Mailpit in containers. When Laravel Octane is enabled, RoadRunner also runs as a daemon. Project configuration lives in `.ddev/config.yaml`.
+DDEV runs the application, database, Node.js, Vite, and Mailpit in containers. When Laravel Octane is enabled, RoadRunner also runs as a daemon; when broadcasting is enabled, Laravel Reverb runs as a daemon. Project configuration lives in `.ddev/config.yaml`.
 
 ## Services
 
@@ -9,6 +9,7 @@ DDEV runs the application, database, Node.js, Vite, and Mailpit in containers. W
 - Node.js 24 and Composer 2
 - Vite on HTTPS port 5173
 - Mailpit on HTTPS port 8026
+- Reverb on HTTPS port 8082 when broadcasting is enabled
 
 The document root is `public`.
 
@@ -31,6 +32,7 @@ ddev artisan migrate
 ddev npm install
 ddev vite status
 ddev octane status
+ddev reverb status
 ddev exec vendor/bin/pint
 ```
 
@@ -49,7 +51,7 @@ ddev vite status
 
 Without an action, `ddev vite` shows the status. Restart Vite after changing `vite.config.ts` or the Vite-related values in `.env`.
 
-Follow the Vite and Octane output in the web container logs:
+Follow the Vite, Octane, and Reverb output in the web container logs:
 
 ```bash
 ddev logs -s web -f
@@ -75,6 +77,19 @@ ddev octane status
 ```
 
 Without an action, `ddev octane` shows the status. See [Laravel Octane](/features/octane) for production notes.
+
+## Broadcasting
+
+When broadcasting is enabled during installation, Laravel Reverb runs as a DDEV daemon alongside Vite and Octane. Control it with:
+
+```bash
+ddev reverb start
+ddev reverb stop
+ddev reverb restart
+ddev reverb status
+```
+
+Without an action, `ddev reverb` shows the status. See [Broadcasting](/features/broadcasting) for usage and production notes.
 
 ## Quality checks
 

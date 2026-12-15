@@ -54,7 +54,7 @@ Vite starts automatically as a DDEV daemon once the npm dependencies are install
 `app:install` asks which optional parts to enable. Use flags to skip the prompts, for example in CI:
 
 ```bash
-ddev artisan app:install --examples --redis --redis-usage=cache,queue --octane --no-migrate --no-interaction
+ddev artisan app:install --examples --redis --redis-usage=cache,queue --octane --broadcasting --no-migrate --no-interaction
 ```
 
 | Option | Description |
@@ -63,10 +63,11 @@ ddev artisan app:install --examples --redis --redis-usage=cache,queue --octane -
 | `--redis` / `--no-redis` | Configure Redis |
 | `--redis-usage=cache,queue,sessions` | Redis features to enable; implies `--redis` |
 | `--octane` / `--no-octane` | Configure Laravel Octane with RoadRunner |
+| `--broadcasting` / `--no-broadcasting` | Configure broadcasting with Laravel Reverb |
 | `--migrate` / `--no-migrate` | Run database migrations |
-| `--force` | Overwrite existing example files, Redis, and Octane configuration |
+| `--force` | Overwrite existing example files, Redis, Octane, and broadcasting configuration |
 
-Without flags, the installer uses these defaults: no example pages, no Redis, no Octane, and migrations enabled. When Redis is enabled in DDEV, the installer copies the Redis compose file and asks you to run `ddev restart`. The installer adds `predis/predis` to the project only when Redis is enabled. Restart DDEV after enabling Octane as well. See [Laravel Octane](/features/octane).
+Without flags, the installer uses these defaults: no example pages, no Redis, no Octane, no broadcasting, and migrations enabled. When Redis is enabled in DDEV, the installer copies the Redis compose file and asks you to run `ddev restart`. The installer adds `predis/predis` to the project only when Redis is enabled. Restart DDEV after enabling Octane or broadcasting as well. See [Laravel Octane](/features/octane) and [Broadcasting](/features/broadcasting).
 
 ## URLs
 

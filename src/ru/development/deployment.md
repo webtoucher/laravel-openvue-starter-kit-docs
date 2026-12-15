@@ -182,3 +182,7 @@ server {
 ## Laravel Octane
 
 Если проект использует Laravel Octane, запускайте RoadRunner под Supervisor или systemd и перезапускайте его при каждом деплое. Nginx должен отдавать файлы из `public` напрямую и проксировать динамические запросы на `127.0.0.1:8000` вместо PHP-FPM. См. раздел [Laravel Octane](/ru/features/octane).
+
+## Broadcasting
+
+Если проект использует Broadcasting, запускайте Laravel Reverb под Supervisor или systemd и перезапускайте его при каждом деплое. Проксируйте публичный WebSocket на `127.0.0.1:8080` по TLS. Укажите `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET`, `REVERB_HOST`, `REVERB_PORT`, `REVERB_SCHEME=https` и `BROADCAST_CONNECTION=reverb`, затем пересоберите фронтенд с соответствующими значениями `VITE_REVERB_*`. См. разделы [Broadcasting](/ru/features/broadcasting) и [документацию Laravel Reverb](https://laravel.com/docs/13.x/reverb).

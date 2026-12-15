@@ -54,7 +54,7 @@ Vite запускается автоматически как демон DDEV п
 Команда `app:install` спрашивает, какие необязательные части включить. Чтобы пропустить вопросы, используйте флаги, например в CI:
 
 ```bash
-ddev artisan app:install --examples --redis --redis-usage=cache,queue --octane --no-migrate --no-interaction
+ddev artisan app:install --examples --redis --redis-usage=cache,queue --octane --broadcasting --no-migrate --no-interaction
 ```
 
 | Параметр | Описание |
@@ -63,10 +63,11 @@ ddev artisan app:install --examples --redis --redis-usage=cache,queue --octane -
 | `--redis` / `--no-redis` | Настроить Redis |
 | `--redis-usage=cache,queue,sessions` | Какие возможности Redis включить; подразумевает `--redis` |
 | `--octane` / `--no-octane` | Настроить Laravel Octane с RoadRunner |
+| `--broadcasting` / `--no-broadcasting` | Настроить Broadcasting с Laravel Reverb |
 | `--migrate` / `--no-migrate` | Выполнить миграции базы данных |
-| `--force` | Перезаписать существующие примеры, настройки Redis и Octane |
+| `--force` | Перезаписать существующие примеры, настройки Redis, Octane и Broadcasting |
 
-Без флагов установщик использует значения по умолчанию: без примеров, без Redis, без Octane, миграции включены. Если Redis включён в DDEV, установщик копирует compose-файл Redis и просит выполнить `ddev restart`. Зависимость `predis/predis` добавляется в проект только при включении Redis. После включения Octane также перезапустите DDEV. Подробнее см. [Laravel Octane](/ru/features/octane).
+Без флагов установщик использует значения по умолчанию: без примеров, без Redis, без Octane, без Broadcasting, миграции включены. Если Redis включён в DDEV, установщик копирует compose-файл Redis и просит выполнить `ddev restart`. Зависимость `predis/predis` добавляется в проект только при включении Redis. После включения Octane или Broadcasting также перезапустите DDEV. Подробнее см. [Laravel Octane](/ru/features/octane) и [Broadcasting](/ru/features/broadcasting).
 
 ## Адреса
 

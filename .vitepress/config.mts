@@ -54,6 +54,7 @@ const enSidebar = [
             { text: 'Pagination', link: '/features/pagination' },
             { text: 'Server-side rendering', link: '/features/ssr' },
             { text: 'Laravel Octane', link: '/features/octane' },
+            { text: 'Broadcasting', link: '/features/broadcasting' },
         ],
     },
     {
@@ -100,6 +101,7 @@ const ruSidebar = [
             { text: 'Пагинация', link: '/ru/features/pagination' },
             { text: 'Серверный рендеринг', link: '/ru/features/ssr' },
             { text: 'Laravel Octane', link: '/ru/features/octane' },
+            { text: 'Broadcasting', link: '/ru/features/broadcasting' },
         ],
     },
     {

@@ -182,3 +182,7 @@ Adjust `fastcgi_pass` to your PHP-FPM socket or address and serve the site over 
 ## Laravel Octane
 
 If the project uses Laravel Octane, run RoadRunner under Supervisor or systemd and restart it on every deployment. Nginx should serve files from `public` directly and proxy dynamic requests to `127.0.0.1:8000` instead of using PHP-FPM. See [Laravel Octane](/features/octane).
+
+## Broadcasting
+
+If the project uses broadcasting, run Laravel Reverb under Supervisor or systemd and restart it on every deployment. Proxy the public WebSocket endpoint to `127.0.0.1:8080` over TLS. Set `REVERB_APP_ID`, `REVERB_APP_KEY`, `REVERB_APP_SECRET`, `REVERB_HOST`, `REVERB_PORT`, `REVERB_SCHEME=https`, and `BROADCAST_CONNECTION=reverb`, then rebuild the frontend with matching `VITE_REVERB_*` values. See [Broadcasting](/features/broadcasting) and the [Laravel Reverb documentation](https://laravel.com/docs/13.x/reverb).
