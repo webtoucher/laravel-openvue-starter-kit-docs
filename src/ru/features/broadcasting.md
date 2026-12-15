@@ -20,9 +20,16 @@ ddev artisan app:broadcast focus --tab=<tab-id> --payload='{"force":true}'
 
 Без параметра получателя команда отправляется всем клиентам. Из кода приложения отправляйте событие `App\Events\ServerCommand`, например `ServerCommand::toBrowser($browserId, 'highlight', ['force' => true])` или `ServerCommand::toTab($tabId, 'focus')`. Событие транслируется как `command` с данными `{command, payload, sentAt}`.
 
+У двух имён команд есть встроенное поведение на странице broadcasting:
+
+- `message` показывает тост с полями `title` и `text`. Передайте их через `--title` и `--text` или в JSON-payload, например `app:broadcast message --title="Maintenance" --text="The application will restart shortly." --browser=<browser-id>`.
+- `kick` разлогинивает получателя и перенаправляет его на страницу входа, например `app:broadcast kick --tab=<tab-id>`.
+
+Обе команды поддерживают те же параметры получателя `--global`, `--browser` и `--tab`.
+
 ## Команды DDEV
 
-Reverb работает как демон DDEV рядом с Vite и Octane:
+Reverb работает как демон DDEV рядом с Vite:
 
 ```bash
 ddev reverb start

@@ -20,9 +20,16 @@ ddev artisan app:broadcast focus --tab=<tab-id> --payload='{"force":true}'
 
 Without a target option, the command is sent to all clients. From application code, dispatch `App\Events\ServerCommand`, for example `ServerCommand::toBrowser($browserId, 'highlight', ['force' => true])` or `ServerCommand::toTab($tabId, 'focus')`. The event broadcasts as `command` with `{command, payload, sentAt}`.
 
+Two command names have built-in behavior on the broadcasting page:
+
+- `message` shows a toast with the `title` and `text` fields. Pass them with `--title` and `--text` or in the JSON payload, for example `app:broadcast message --title="Maintenance" --text="The application will restart shortly." --browser=<browser-id>`.
+- `kick` logs the target user out and redirects them to the login page, for example `app:broadcast kick --tab=<tab-id>`.
+
+Both commands support the same `--global`, `--browser`, and `--tab` targeting options.
+
 ## DDEV commands
 
-Reverb runs as a DDEV daemon alongside Vite and Octane:
+Reverb runs as a DDEV daemon alongside Vite:
 
 ```bash
 ddev reverb start
