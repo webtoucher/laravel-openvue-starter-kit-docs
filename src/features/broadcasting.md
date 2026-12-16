@@ -22,7 +22,7 @@ Without a target option, the command is sent to all clients. From application co
 
 Two command names have built-in behavior on the broadcasting page:
 
-- `message` shows a toast with the `title` and `text` fields. Pass them with `--title` and `--text` or in the JSON payload, for example `app:broadcast message --title="Maintenance" --text="The application will restart shortly." --browser=<browser-id>`.
+- `message` shows a toast with the `title`, `text`, and optional `severity` fields. Pass them with `--title`, `--text`, and `--severity`, or in the JSON payload. Available severities are `success`, `info`, `warn`, `error`, `secondary`, and `contrast`; the default is `info`, for example `app:broadcast message --title="Maintenance" --text="The application will restart shortly." --severity=warn --browser=<browser-id>`.
 - `kick` logs the target user out and redirects them to the login page, for example `app:broadcast kick --tab=<tab-id>`.
 
 Both commands support the same `--global`, `--browser`, and `--tab` targeting options.

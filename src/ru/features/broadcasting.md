@@ -22,7 +22,7 @@ ddev artisan app:broadcast focus --tab=<tab-id> --payload='{"force":true}'
 
 У двух имён команд есть встроенное поведение на странице broadcasting:
 
-- `message` показывает тост с полями `title` и `text`. Передайте их через `--title` и `--text` или в JSON-payload, например `app:broadcast message --title="Maintenance" --text="The application will restart shortly." --browser=<browser-id>`.
+- `message` показывает тост с полями `title`, `text` и необязательным `severity`. Передайте их через `--title`, `--text` и `--severity` или в JSON-payload. Доступные типы: `success`, `info`, `warn`, `error`, `secondary` и `contrast`; по умолчанию используется `info`, например `app:broadcast message --title="Maintenance" --text="The application will restart shortly." --severity=warn --browser=<browser-id>`.
 - `kick` разлогинивает получателя и перенаправляет его на страницу входа, например `app:broadcast kick --tab=<tab-id>`.
 
 Обе команды поддерживают те же параметры получателя `--global`, `--browser` и `--tab`.
