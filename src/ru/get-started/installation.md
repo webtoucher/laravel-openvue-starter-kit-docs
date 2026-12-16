@@ -38,6 +38,7 @@ ddev composer install
 ddev artisan key:generate
 ddev artisan app:install
 ddev npm install
+ddev restart
 ```
 
 При создании проекта средствами DDEV файл `.env` и ключ приложения создаются автоматически, поэтому продолжайте с:
@@ -45,9 +46,10 @@ ddev npm install
 ```bash
 ddev artisan app:install
 ddev npm install
+ddev restart
 ```
 
-Vite запускается автоматически как демон DDEV после установки npm-зависимостей. Перезапустите его командой `ddev vite restart` после изменения `vite.config.ts` или значений Vite в `.env`.
+Vite запускается автоматически как демон DDEV после установки npm-зависимостей. После установки выполните `ddev restart`, чтобы DDEV применил конфигурацию установщика и запустил приложение, Vite и включённые дополнительные сервисы. Перезапустите Vite командой `ddev vite restart` после изменения `vite.config.ts` или значений Vite в `.env`.
 
 ## Дополнительные возможности
 
