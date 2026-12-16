@@ -49,6 +49,20 @@ ddev restart
 
 Сейчас интерфейс приложения доступен только на английском. Язык Laravel задаётся через `APP_LOCALE` и `APP_FALLBACK_LOCALE`; добавьте файлы переводов в `lang/` и замените строки интерфейса в Vue-компонентах, если нужен другой язык.
 
+## Смена наборов символов шрифта Inter
+
+По умолчанию Inter загружает только набор `latin`. Укажите в `.env` переменную `STARTER_KIT_FONT_SUBSETS` со списком наборов Google Fonts через запятую (`latin`, `latin-ext`, `cyrillic`, `cyrillic-ext`, `greek`, `greek-ext`, `vietnamese`) и перезапустите Vite:
+
+```dotenv
+STARTER_KIT_FONT_SUBSETS=latin,cyrillic
+```
+
+```bash
+ddev vite restart
+```
+
+Команда `ddev artisan app:install` также спрашивает, какие наборы подключить; чтобы пропустить вопрос, передайте `--font-subsets=latin,cyrillic`.
+
 ## Смена макета по умолчанию
 
 `resources/js/layouts/AppLayout.vue` по умолчанию использует макет с верхней навигацией. Чтобы использовать боковую навигацию во всём приложении, измените импорт на `@/layouts/app/SidebarLayout.vue`.

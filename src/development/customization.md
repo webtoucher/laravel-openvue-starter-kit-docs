@@ -49,6 +49,20 @@ The `/` and `/dashboard` routes are defined in `routes/web.php`. Replace them wi
 
 The application interface is currently English-only. Laravel's locale is configured through `APP_LOCALE` and `APP_FALLBACK_LOCALE`; add translation files under `lang/` and replace hard-coded interface strings in Vue components when you need another locale.
 
+## Change the Inter font subsets
+
+Inter loads only the `latin` subset by default. Set `STARTER_KIT_FONT_SUBSETS` in `.env` to a comma-separated list of Google Fonts subsets (`latin`, `latin-ext`, `cyrillic`, `cyrillic-ext`, `greek`, `greek-ext`, `vietnamese`) and restart Vite:
+
+```dotenv
+STARTER_KIT_FONT_SUBSETS=latin,cyrillic
+```
+
+```bash
+ddev vite restart
+```
+
+`ddev artisan app:install` also asks which subsets to include; pass `--font-subsets=latin,cyrillic` to skip the prompt.
+
 ## Adjust the default layout
 
 `resources/js/layouts/AppLayout.vue` uses the header layout by default. Change its import to `@/layouts/app/SidebarLayout.vue` to use the sidebar layout throughout the application.

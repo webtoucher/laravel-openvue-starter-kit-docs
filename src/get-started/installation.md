@@ -64,12 +64,13 @@ ddev artisan app:install --examples --redis --redis-usage=cache,queue --octane -
 | `--examples` / `--no-examples` | Install example component pages, routes, and tests |
 | `--redis` / `--no-redis` | Configure Redis |
 | `--redis-usage=cache,queue,sessions` | Redis features to enable; implies `--redis` |
+| `--font-subsets=latin,cyrillic` | Inter font subsets to load |
 | `--octane` / `--no-octane` | Configure Laravel Octane with RoadRunner |
 | `--broadcasting` / `--no-broadcasting` | Configure broadcasting with Laravel Reverb |
 | `--migrate` / `--no-migrate` | Run database migrations |
 | `--force` | Overwrite existing example files, Redis, Octane, and broadcasting configuration |
 
-Without flags, the installer uses these defaults: no example pages, no Redis, no Octane, no broadcasting, and migrations enabled. When Redis is enabled in DDEV, the installer copies the Redis compose file and asks you to run `ddev restart`. The installer adds `predis/predis` to the project only when Redis is enabled. Restart DDEV after enabling Octane or broadcasting as well. See [Laravel Octane](/features/octane) and [Broadcasting](/features/broadcasting).
+Without flags, the installer uses these defaults: no example pages, the `latin` Inter subset, no Redis, no Octane, no broadcasting, and migrations enabled. When Redis is enabled in DDEV, the installer copies the Redis compose file and asks you to run `ddev restart`. The installer adds `predis/predis` to the project only when Redis is enabled. Restart DDEV after enabling Octane or broadcasting as well. See [Laravel Octane](/features/octane) and [Broadcasting](/features/broadcasting).
 
 ## URLs
 
@@ -106,6 +107,8 @@ DB_PASSWORD=db
 
 VITE_APP_PORT=5173
 VITE_HOST_DOMAIN=${DDEV_PROJECT}.ddev.site
+
+STARTER_KIT_FONT_SUBSETS=latin
 ```
 
 `.env` contains the application key and local credentials and is not committed.

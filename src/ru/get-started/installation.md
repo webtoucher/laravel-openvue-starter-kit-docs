@@ -64,12 +64,13 @@ ddev artisan app:install --examples --redis --redis-usage=cache,queue --octane -
 | `--examples` / `--no-examples` | Установить примеры страниц с компонентами, маршруты и тесты |
 | `--redis` / `--no-redis` | Настроить Redis |
 | `--redis-usage=cache,queue,sessions` | Какие возможности Redis включить; подразумевает `--redis` |
+| `--font-subsets=latin,cyrillic` | Наборы символов шрифта Inter |
 | `--octane` / `--no-octane` | Настроить Laravel Octane с RoadRunner |
 | `--broadcasting` / `--no-broadcasting` | Настроить Broadcasting с Laravel Reverb |
 | `--migrate` / `--no-migrate` | Выполнить миграции базы данных |
 | `--force` | Перезаписать существующие примеры, настройки Redis, Octane и Broadcasting |
 
-Без флагов установщик использует значения по умолчанию: без примеров, без Redis, без Octane, без Broadcasting, миграции включены. Если Redis включён в DDEV, установщик копирует compose-файл Redis и просит выполнить `ddev restart`. Зависимость `predis/predis` добавляется в проект только при включении Redis. После включения Octane или Broadcasting также перезапустите DDEV. Подробнее см. [Laravel Octane](/ru/features/octane) и [Broadcasting](/ru/features/broadcasting).
+Без флагов установщик использует значения по умолчанию: без примеров, набор `latin` шрифта Inter, без Redis, без Octane, без Broadcasting, миграции включены. Если Redis включён в DDEV, установщик копирует compose-файл Redis и просит выполнить `ddev restart`. Зависимость `predis/predis` добавляется в проект только при включении Redis. После включения Octane или Broadcasting также перезапустите DDEV. Подробнее см. [Laravel Octane](/ru/features/octane) и [Broadcasting](/ru/features/broadcasting).
 
 ## Адреса
 
@@ -106,6 +107,8 @@ DB_PASSWORD=db
 
 VITE_APP_PORT=5173
 VITE_HOST_DOMAIN=${DDEV_PROJECT}.ddev.site
+
+STARTER_KIT_FONT_SUBSETS=latin
 ```
 
 Файл `.env` содержит ключ приложения и локальные учётные данные и не попадает в репозиторий.
